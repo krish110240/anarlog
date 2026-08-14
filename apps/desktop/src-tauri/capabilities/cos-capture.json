@@ -1,0 +1,21 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "cos-capture",
+  "description": "Allow the Windows desktop app to control its bundled call capture sidecar.",
+  "windows": ["main", "note-*"],
+  "platforms": ["windows"],
+  "permissions": [
+    {
+      "identifier": "shell:allow-spawn",
+      "allow": [
+        {
+          "name": "binaries/cos-capture",
+          "sidecar": true,
+          "args": ["--serve"]
+        }
+      ]
+    },
+    "shell:allow-stdin-write",
+    "shell:allow-kill"
+  ]
+}

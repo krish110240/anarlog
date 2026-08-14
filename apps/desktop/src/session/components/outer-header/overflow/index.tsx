@@ -22,6 +22,7 @@ import {
 } from "@anlg/ui/components/ui/dropdown-menu";
 
 import { DeleteNote } from "./delete";
+import { CallCapture } from "./call-capture";
 import { ExportModal } from "./export-modal";
 import { Listening } from "./listening";
 import { ShowInFolder } from "./misc";
@@ -64,6 +65,7 @@ export function OverflowButton({
   const sessionMode = useListener((state) => state.getSessionMode(sessionId));
   const floatingBarEnabled = useConfigValue("floating_bar_enabled");
   const floatingBarSupported = platform() === "macos";
+  const callCaptureSupported = platform() === "windows";
   const isMeetingInProgress =
     sessionMode === "active" || sessionMode === "finalizing";
   const showListeningAction = allowListening;
@@ -82,6 +84,7 @@ export function OverflowButton({
     sessionMode === "active";
   const hasMeetingActions =
     showListeningAction ||
+    (showListeningAction && callCaptureSupported) ||
     showRetranscribeAction ||
     showUploadActions ||
     canOpenFloatingPanel;
@@ -144,6 +147,9 @@ export function OverflowButton({
                 sessionId={sessionId}
                 resume={audioExists || hasTranscript}
               />
+            )}
+            {showListeningAction && callCaptureSupported && (
+              <CallCapture sessionId={sessionId} />
             )}
             {showRetranscribeAction && (
               <DropdownMenuItem
