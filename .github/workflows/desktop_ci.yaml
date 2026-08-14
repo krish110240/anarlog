@@ -197,13 +197,6 @@ jobs:
           path: crates/cloudsync/vendor/cloudsync/windows/x86_64/cloudsync.dll
           if-no-files-found: error
           retention-days: 7
-      - run: cargo check --locked -p desktop
-      - run: cargo test --locked -p desktop --no-run
-      - run: cargo test --locked -p tauri-plugin-notification --lib
-      - run: cargo test --locked -p cloudsync
-      - run: "cargo test --locked -p db-core 'cloudsync::' -- --test-threads=1"
-      - if: github.event_name == 'workflow_dispatch'
-        uses: ./.github/actions/pnpm_install
       - if: github.event_name == 'workflow_dispatch'
         name: Test and build CoS capture sidecar
         shell: pwsh
@@ -211,6 +204,18 @@ jobs:
           dotnet test sidecars/cos-capture/windows/tests/CoS.Capture.Tests/CoS.Capture.Tests.csproj --configuration Release
           if ($LASTEXITCODE -ne 0) { throw "CoS capture tests failed" }
           ./scripts/build-cos-capture-sidecar.ps1
+      - if: github.event_name != 'workflow_dispatch'
+        run: cargo check --locked -p desktop
+      - if: github.event_name != 'workflow_dispatch'
+        run: cargo test --locked -p desktop --no-run
+      - if: github.event_name != 'workflow_dispatch'
+        run: cargo test --locked -p tauri-plugin-notification --lib
+      - if: github.event_name != 'workflow_dispatch'
+        run: cargo test --locked -p cloudsync
+      - if: github.event_name != 'workflow_dispatch'
+        run: "cargo test --locked -p db-core 'cloudsync::' -- --test-threads=1"
+      - if: github.event_name == 'workflow_dispatch'
+        uses: ./.github/actions/pnpm_install
       - if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
